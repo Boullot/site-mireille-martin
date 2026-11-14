@@ -910,7 +910,7 @@ def build_exhibitions():
     <p class="label">Expositions</p>
     <h1 style="font-size:var(--fs-2xl);margin-block:var(--space-3) var(--space-5)">Là où le travail s'est montré</h1>
     <p class="lede">{len(ex)} expositions depuis {first_year()}, dont {n_solo} personnelle{'s' if n_solo > 1 else ''}.
-      Rouen, Caen, Bayeux, Paris — Grand Palais, Réalités Nouvelles, galerie Abstract Project —
+      Rouen, Caen, Bayeux, Paris — Grand Palais, galerie Abstract Project —
       et Taipei.</p>
   </section>
 </div>
