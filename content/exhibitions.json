@@ -3,6 +3,14 @@
   "exhibitions": [
     {
       "sort": "2026-11",
+      "when": "5 au 28 Novembre 2026",
+      "title": "Ecriture et espace",
+      "venue": "Centre Déziré",
+      "city": "Saint Etienne du Rouvray",
+      "solo": false
+    },
+    {
+      "sort": "2026-11",
       "when": "4 au 29 Novembre 2026",
       "title": "Abstractions",
       "venue": "Foyer des Marins",
@@ -538,14 +546,5 @@
       "solo": true
     }
   ],
-  "upcoming": [
-    {
-      "sort": "2026-11",
-      "when": "5 au 28 Novembre 2026",
-      "title": "Ecriture et espace",
-      "venue": "Centre Déziré",
-      "city": "Saint Etienne du Rouvray",
-      "solo": false
-    }
-  ]
+  "upcoming": []
 }
