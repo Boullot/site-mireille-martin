@@ -533,14 +533,6 @@
   "upcoming": [
     {
       "sort": "2026-11",
-      "when": "4 au 29 Novembre 2026",
-      "title": "Abstractions",
-      "venue": "Chapelle du Foyer des Marins",
-      "city": "Rouen",
-      "solo": true
-    },
-    {
-      "sort": "2026-11",
       "when": "5 au 28 Novembre 2026",
       "title": "Ecriture et espace",
       "venue": "Centre Déziré",
