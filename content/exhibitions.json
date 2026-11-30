@@ -546,5 +546,14 @@
       "solo": true
     }
   ],
-  "upcoming": []
+  "upcoming": [
+    {
+      "sort": "2027-01",
+      "when": "29 Janvier 2027 - 6 Mars",
+      "title": "UAP",
+      "venue": "Médiathéque Elsa Triolet Saint Etienne du Rouvray",
+      "city": "",
+      "solo": false
+    }
+  ]
 }
