@@ -156,7 +156,8 @@ export function toClient(name, raw) {
   }
   if (name === "site") {
     return { email: doc.email, phone: doc.phone || "", instagram: doc.instagram || "",
-      credits_photo: doc.credits_photo || "" };
+      credits_photo: doc.credits_photo || "",
+      memberships: (doc.memberships || []).map((m) => ({ label: m.label || "", detail: m.detail || "", url: m.url || "" })) };
   }
   delete doc.note;
   return doc;
@@ -352,6 +353,14 @@ const NORMALIZE = {
       instagram: instagram || cur.instagram,
       instagram_url: `https://www.instagram.com/${instagram || cur.instagram}/`,
       credits_photo: line(data.credits_photo, "Crédit photographique", { max: 120, required: true }),
+      // Absent (ancien client) : la liste actuelle est gardée. Vide : plus aucun collectif.
+      memberships: data.memberships === undefined ? cur.memberships || []
+        : list(data.memberships, "Collectifs", 12).map((m, i) => {
+          const label = line(m?.label, `Collectif n° ${i + 1} — nom`, { max: 140, required: true });
+          const url = line(m?.url, `${label} — lien`, { max: 300 });
+          if (url && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url)) throw new Invalid(`${label} : le lien doit commencer par http:// ou https://.`);
+          return { label, detail: line(m?.detail, `${label} — qualité`, { max: 80 }), url };
+        }),
     });
   },
 

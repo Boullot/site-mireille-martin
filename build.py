@@ -98,6 +98,14 @@ def first_year():
 
 
 SITE = load("site.json")
+MEMBERSHIPS = SITE.get("memberships") or []
+
+
+def membership_name(m):
+    """Nom d'un collectif, en lien vers son site s'il en a un."""
+    if m.get("url"):
+        return f'<a href="{e(m["url"])}" rel="noopener" target="_blank">{e(m["label"])}</a>'
+    return e(m["label"])
 WORKS = load("works.json")["works"]
 VIEWS = load("views.json")["views"]
 EXPOS = load("exhibitions.json")
@@ -484,9 +492,12 @@ def build_home():
 
     n_expos = len(EXPOS["exhibitions"])
     n_solo = len([x for x in EXPOS["exhibitions"] if x.get("solo")])
-    memberships = "".join(
-        f'<li><a href="{e(m["url"])}" rel="noopener" target="_blank">{e(m["label"])}</a></li>'
-        for m in SITE["memberships"])
+    memberships = "".join(f'<li>{membership_name(m)}</li>' for m in MEMBERSHIPS)
+    memberships_html = f"""
+        <div class="facts__memb">
+          <span class="label">Membre de</span>
+          <ul>{memberships}</ul>
+        </div>""" if MEMBERSHIPS else ""
 
     body = f"""
 <div class="wrap">
@@ -526,11 +537,7 @@ def build_home():
       <div class="facts">
         <div><b>{len(WORKS)}</b><span>œuvres au catalogue</span></div>
         <div><b>{n_expos}</b><span>expositions depuis {first_year()}</span></div>
-        <div><b>{n_solo}</b><span>expositions personnelles</span></div>
-        <div class="facts__memb">
-          <span class="label">Membre de</span>
-          <ul>{memberships}</ul>
-        </div>
+        <div><b>{n_solo}</b><span>expositions personnelles</span></div>{memberships_html}
       </div>
     </div>
   </div>
@@ -580,7 +587,7 @@ def build_home():
         "address": {"@type": "PostalAddress", "addressLocality": SITE["city"],
                     "addressRegion": SITE["region"], "addressCountry": "FR"},
         "knowsAbout": ["abstraction géométrique", "art concret", "encre de Chine", "calligraphie"],
-        "memberOf": [{"@type": "Organization", "name": m["label"]} for m in SITE["memberships"]],
+        **({"memberOf": [{"@type": "Organization", "name": m["label"]} for m in MEMBERSHIPS]} if MEMBERSHIPS else {}),
     }, {
         "@context": "https://schema.org", "@type": "WebSite",
         "name": "Mireille Martin", "url": BASE, "inLanguage": "fr-FR",
@@ -793,8 +800,11 @@ def build_demarche():
 
     infl = " · ".join(SITE["influences"])
     memb = "".join(
-        f'<li><a href="{e(m["url"])}" rel="noopener" target="_blank">{e(m["label"])}</a>'
-        f'<br><span class="label">{e(m["detail"])}</span></li>' for m in SITE["memberships"])
+        f'<li>{membership_name(m)}'
+        + (f'<br><span class="label">{e(m["detail"])}</span>' if m.get("detail") else "")
+        + '</li>' for m in MEMBERSHIPS)
+    memb_html = (f'<div><h3>Membre de</h3><ul style="list-style:none;padding:0;margin:0;display:grid;'
+                 f'gap:var(--space-3)">{memb}</ul></div>') if MEMBERSHIPS else ""
 
     body = f"""
 <div class="wrap">
@@ -813,7 +823,7 @@ def build_demarche():
         <figcaption class="label" style="margin-top:var(--space-3)">Mireille Martin</figcaption>
       </figure>
       <div class="info-list" style="margin-top:var(--space-7)">
-        <div><h3>Membre de</h3><ul style="list-style:none;padding:0;margin:0;display:grid;gap:var(--space-3)">{memb}</ul></div>
+        {memb_html}
         <div><h3>Filiations revendiquées</h3><p style="font-size:var(--fs-sm);color:var(--fg-muted)">{e(infl)}</p></div>
       </div>
     </div>
@@ -1026,7 +1036,7 @@ def build_contact():
       {phone_html}
       <div><h3>Atelier</h3><p>Rouen, Normandie.<br>Visite sur rendez-vous.</p></div>
       <div><h3>Instagram</h3><p><a href="{e(SITE['instagram_url'])}" rel="me noopener" target="_blank">@{e(SITE['instagram'])}</a></p></div>
-      <div><h3>Collectifs</h3><p>{"<br>".join(f'<a href="{e(m["url"])}" rel="noopener" target="_blank">{e(m["label"])}</a>' for m in SITE["memberships"])}</p></div>
+      {f'<div><h3>Collectifs</h3><p>{"<br>".join(membership_name(m) for m in MEMBERSHIPS)}</p></div>' if MEMBERSHIPS else ''}
     </div>
   </div>
 </section>

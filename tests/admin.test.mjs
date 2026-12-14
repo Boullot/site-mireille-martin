@@ -186,6 +186,27 @@ describe("contenu", () => {
     assert.equal(gh.read("README.md"), "autre");
   });
 
+  test("collectifs : ajout sans lien, lien invalide refusé, liste vide acceptée", async () => {
+    let d = await docs();
+    d.site.data.memberships.push({ label: "  Atelier   du Robec ", detail: "", url: "" });
+    let r = await call("POST", "save", { cookie, json: { docs: { site: d.site }, summary: "collectif" } });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    assert.deepEqual(JSON.parse(gh.read("content/site.json")).memberships.at(-1), { label: "Atelier du Robec", detail: "", url: "" });
+
+    d = await docs();
+    d.site.data.memberships[0].url = "cac-normandie";
+    r = await call("POST", "save", { cookie, json: { docs: { site: d.site } } });
+    assert.equal(r.status, 400);
+
+    d = await docs();
+    d.site.data.memberships = [];
+    r = await call("POST", "save", { cookie, json: { docs: { site: d.site }, summary: "aucun collectif" } });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    const site = JSON.parse(gh.read("content/site.json"));
+    assert.deepEqual(site.memberships, []);
+    assert.ok(site.influences.length, "les autres champs sont gardés");
+  });
+
   test("textes : blocs → markdown → blocs, sans perte, et un tiret de dialogue reste un paragraphe", async () => {
     const d = await docs();
     d.demarche.data.blocks.push({ type: "p", text: "— Un paragraphe qui commence par un tiret." });

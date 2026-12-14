@@ -1729,7 +1729,70 @@ function panelContact(root) {
     field("Crédit photographique", credits, "Le nom du photographe des œuvres, en bas de chaque page."),
     err, h("div", { class: "actions" }, btn));
   watchDirty(card);
-  root.append(head("Coordonnées", "Les informations de contact publiées sur le site."), card);
+  root.append(head("Coordonnées", "Les informations de contact publiées sur le site."), card, membershipsCard());
+}
+
+/* Collectifs : la mention « Membre de » (accueil, Démarche, Contact). Sans aucun
+   collectif, elle disparaît du site. */
+
+function membershipForm(index, box) {
+  const m = index == null ? { label: "", detail: "membre", url: "" } : D("site").memberships[index];
+  const label = input(m.label);
+  const detail = input(m.detail, { placeholder: "par exemple : membre, membre fondatrice" });
+  const url = input(m.url, { type: "url", inputmode: "url", placeholder: "https://…" });
+  const err = h("p", { class: "form-error", role: "alert" });
+  const btn = h("button", { type: "button", class: "btn" }, index == null ? "Ajouter et publier" : "Enregistrer et publier");
+  btn.addEventListener("click", () => withSaving(btn, err, async () => {
+    if (!label.value.trim()) throw new Error("Indiquez le nom du collectif.");
+    let link = url.value.trim();
+    if (link && !/^https?:\/\//i.test(link)) link = `https://${link}`;
+    const entry = { label: label.value, detail: detail.value, url: link };
+    await save("site", (c) => {
+      if (index == null) c.memberships.push(entry);
+      else c.memberships[index] = entry;
+    }, index == null ? `collectif ajouté « ${label.value.trim()} »` : `collectif modifié « ${label.value.trim()} »`);
+    toast("Enregistré.");
+    render();
+  }));
+  const f = h("div", { class: "card card--edit card--nested" },
+    field("Nom du collectif", label),
+    field("Qualité", detail, "Affichée sous le nom sur la page Démarche. Peut rester vide."),
+    field("Site du collectif", url, "Facultatif. S'il est rempli, le nom devient un lien."),
+    err,
+    h("div", { class: "actions" }, btn, button("Annuler", async () => { if (await leaveOk()) render(); }, "btn btn--ghost")),
+    index != null ? h("div", { class: "danger-zone" }, button("Ne plus être membre de ce collectif", async () => {
+      if (!(await dialog({ title: `Retirer « ${m.label} » ?`, text: "Le collectif ne sera plus mentionné sur le site.", ok: "Retirer", danger: true }))) return;
+      try {
+        await save("site", (c) => { c.memberships.splice(index, 1); }, `collectif retiré « ${m.label} »`);
+        toast("Collectif retiré.");
+        render();
+      } catch (e) { if (!e.handled) err.textContent = explain(e); }
+    }, "btn btn--danger-ghost")) : null);
+  watchDirty(f);
+  box.replaceChildren(f);
+  label.focus();
+}
+
+function membershipsCard() {
+  const list = D("site").memberships;
+  const newBox = h("div", {});
+  const listBox = h("div", {}, list.length ? h("ul", { class: "rows" }, list.map((m, i) => {
+    const edit = h("div", {});
+    return h("li", {}, h("button", { type: "button", class: "row", onclick: () => membershipForm(i, edit) },
+      h("span", { class: "row__main" },
+        h("span", { class: "row__title" }, m.label),
+        h("span", { class: "row__meta" }, [m.detail, m.url.replace(/^https?:\/\//, "")].filter(Boolean).join(" — "))),
+      h("span", { class: "row__go", "aria-hidden": "true" }, "›")), edit);
+  })) : h("p", { class: "empty" }, "Aucun collectif : la mention « Membre de » n'apparaît pas sur le site."));
+  return h("section", { class: "card" },
+    h("h2", {}, "Membre de"),
+    h("p", { class: "hint" }, "Les collectifs dont Mireille est membre, sur l'accueil, la page Démarche et la page Contact. Touchez un collectif pour le modifier ou le retirer."),
+    listBox,
+    h("div", { class: "actions" },
+      button("+ Ajouter un collectif", () => membershipForm(null, newBox), "btn btn--small"),
+      list.length > 1 ? button("Changer l'ordre", () => reorder(listBox, list.map((m, i) => ({ ...m, i })), (m) => m.label,
+        (order) => save("site", (c) => { const old = c.memberships; c.memberships = order.map((o) => old[o.i]); }, "ordre des collectifs")), "btn btn--small btn--ghost") : null),
+    newBox);
 }
 
 /* ==================================================================== aide */
